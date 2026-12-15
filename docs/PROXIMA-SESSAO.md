@@ -1,59 +1,66 @@
-# Prompt para a próxima sessão — Trust Work
+# Prompt para a próxima sessão — Trust Work (telas no Design Canvas)
 
 Cole este prompt inteiro numa sessão nova do Claude Code, já anexado a este repositório (`chaves161201/reference-check-mvp`).
 
 ---
 
+## Mudança de plano importante
+
+**Não mexer no app real (código/Vercel/Supabase) nessa sessão.** A etapa de hoje é só desenho: construir todas as telas, de todas as jornadas, em todos os cenários (sucesso, erro, vazio, loading), usando o tipo de artifact **"Design" (canvas)**, pra eu conseguir clicar e simular a experiência inteira antes de qualquer linha de código real ser escrita ou publicada. Isso evita o ciclo lento de editar-deploy-revisar que a gente tinha com o app já no ar.
+
+Isso **não é uma tarefa pra rodar sozinha do início ao fim**. O ponto principal é eu e você revisando tela por tela, ajustando junto. Trate esse prompt como um kickoff: monta a base, constrói a primeira rodada de telas, e para pra eu dar feedback antes de continuar.
+
 ## Contexto (não perguntar de novo, já está decidido)
 
-Estou construindo o **Trust Work** (antes chamado "Aval", depois "Reference Check" — o nome final é **Trust Work**, trocar em tudo). É um marketplace de indicação de candidatos: um indicador indica alguém pra uma vaga, essa indicação vira sinal de confiança, e o candidato ganha um score baseado 70% na credibilidade do indicador e 30% na qualidade do texto da indicação.
+Estou construindo o **Trust Work** (antes "Aval", depois "Reference Check" — nome final é **Trust Work**). É um marketplace de indicação de candidatos: um indicador indica alguém pra uma vaga, isso vira sinal de confiança, e o candidato ganha um score baseado 70% na credibilidade do indicador e 30% na qualidade do texto da indicação.
 
 **Fontes de verdade, leia antes de qualquer coisa:**
-- Claude Doc com GST, regras de negócio, design system e todas as jornadas (candidato, indicador, empresa) já documentadas em detalhe: https://claude.ai/artifact/55mRCCQVQkQWEVkckFe6ZB — abra com a ferramenta de Artifact. Esse doc é a base da verdade do produto. Ele ainda está com o título/texto antigo ("Reference Check") — faz parte do seu trabalho renomear ele pra Trust Work.
-- Landing page de marketing (Claude Artifact, tipo "Design/canvas", já com o design system Brex aplicado): https://claude.ai/artifact/EGix1iXfY1usGermRge1sT — hoje o nav ainda diz "Aval", precisa virar "Trust Work" e usar a logo nova (ver abaixo).
+- Claude Doc com GST, regras de negócio e todas as jornadas (candidato, indicador, empresa) documentadas em detalhe: https://claude.ai/artifact/55mRCCQVQkQWEVkckFe6ZB — abra com a ferramenta de Artifact. É a base da verdade do produto pra entender o que cada tela precisa fazer. Ainda está com título/texto antigo ("Reference Check") — pode aproveitar pra já corrigir pra "Trust Work" enquanto lê.
+- Landing page de marketing, já construída como artifact tipo "Design" com o design system Brex aplicado: https://claude.ai/artifact/EGix1iXfY1usGermRge1sT — usar como referência visual de tom/estilo (ainda diz "Aval" no nav, não precisa mexer nela agora, é só referência).
+- Logo já pronta em `public/brand/` neste repo: `icon.svg`/`.png`, `logo-light.svg`/`.png`, `logo-dark.svg`/`.png`. Usar esses arquivos como upload de asset no canvas — não recriar a logo.
+- Schema do banco já existe em `supabase/migrations/0001_init.sql` (tabelas: `companies`, `profiles`, `jobs`, `job_applications`, `referral_requests`, `referrals`, `company_members`) — útil pra saber quais campos/estados cada tela precisa mostrar, mesmo sem conectar nada de verdade agora.
 
-**O que já existe e funciona em produção:**
-- Repo: `chaves161201/reference-check-mvp` (este repo). Push direto na `main` já está liberado (Claude GitHub App instalado). **Não abrir PR a menos que eu peça** — seguir o workflow de commitar direto na main.
-- Deploy: Vercel, projeto "trustwork", produção em `https://trustwork.vercel.app`. Variáveis de ambiente `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY` já configuradas lá (tipo "Config", não "Secret" — a anon key é pública por design).
-- Banco: Supabase, projeto `https://ppcgwsgppxwxmuahdysq.supabase.co`. Schema já aplicado (`supabase/migrations/0001_init.sql`): `companies`, `profiles`, `jobs`, `job_applications`, `referral_requests`, `referrals`, `company_members`, com RLS configurado. **Não existe policy de insert pública em `companies`/`jobs`** — qualquer seed de dado precisa ser feito via SQL Editor do Supabase (acesso de service role), não pelo client da app. Novas migrations devem ser arquivos novos (`0002_*.sql` em diante), nunca editar a 0001 que já rodou em produção.
-- Auth: login via LinkedIn (OIDC) configurado no Supabase, já funcionando.
-- Stack: Next.js 16 (App Router) + React 19 + TypeScript + Tailwind v4 (tokens via `@theme` em `src/app/globals.css`, já com as cores da Brex: orange, night, ink, body, muted, wash, reverse, etc — reaproveitar esses tokens, não inventar paleta nova) + Supabase (`@supabase/ssr`).
-- Scoring já implementado em `src/lib/scoring.ts` (70% credibilidade do indicador / 30% qualidade do texto, heurística simples documentada no código).
-- Logo já criada e commitada em `public/brand/`: `icon.svg`/`icon.png` (monograma "T" laranja), `logo-light.svg`/`.png` (wordmark em ink sobre branco), `logo-dark.svg`/`.png` (wordmark reverse sobre night). Usar esses arquivos — não recriar a logo do zero.
+**O que existe em produção e fica intocado por enquanto:** repo `chaves161201/reference-check-mvp`, Vercel "trustwork" (`https://trustwork.vercel.app`), Supabase (`https://ppcgwsgppxwxmuahdysq.supabase.co`), app Next.js funcional sem estilo. Tudo isso só volta a ser tocado numa etapa 2, futura, depois que as telas estiverem aprovadas aqui.
 
-**Único ponto em aberto não confirmado:** tinha dado um erro `bad_oauth_state` no login quando testado em `trustwork-chaves161201.vercel.app` em vez do domínio canônico `trustwork.vercel.app`. A causa provável é Site URL / Redirect URLs do Supabase configurados só pro domínio canônico. Se o login der erro de novo, checar isso primeiro (Authentication → URL Configuration no Supabase) antes de suspeitar de bug de código.
+## Passo 1 — Consolidar o design system antes de desenhar
 
-## O que fazer agora
+Antes de criar qualquer tela, crie um artifact de tipo **"Design System"** com os tokens da Brex (cores: orange `#ff3d00`/`#ff6b18`/`#ff5900`, night `#000710`, ink `#15191e`, body `#60646c`, muted `#6f737b`, footer-link `#8b8d98`, rule `#e3e6ed`, wash `#f3f3f7`, reverse `#fcfcfd`, canvas `#ffffff`; tipografia Inter + Space Mono; radius 10px/8px/12px), extraindo da landing page (`https://claude.ai/artifact/EGix1iXfY1usGermRge1sT`) e do `src/app/globals.css` deste repo pra não reinventar nada. Esse Design System deve ser marcado/usado como padrão pra esse projeto, assim toda tela nova já nasce consistente e a gente centraliza a paleta num lugar só (inclusive útil pra quando for portar pro código depois).
 
-O objetivo é deixar o site pronto pra eu **vender a visão do produto** — navegável, bonito, com todas as jornadas simuláveis, sem telas vazias. Depois a gente revisita a lógica/robustez com calma. Trabalhe nessa ordem de prioridade (créditos são limitados, então **commit e push com frequência**, a cada etapa fechada, pra não perder progresso se o crédito acabar no meio):
+## Passo 2 — Montar o canvas com as telas, em rodadas
 
-### 1. Rename completo pra "Trust Work" (prioridade alta, rápido)
-- App: título/metadata (`src/app/layout.tsx`), nav, favicon (usar `public/brand/icon.svg`/`.png`).
-- Landing page Artifact: trocar "Aval" por "Trust Work" em todo o texto e nav, trocar a logo pela nova.
-- Claude Doc: atualizar título e qualquer menção a "Reference Check"/"Aval" no corpo pra "Trust Work".
-- Repo GitHub: renomear de `reference-check-mvp` pra algo como `trust-work` (baixa prioridade — só fazer depois do resto, e confirmar que o Vercel continua linkado depois de renomear, já que o Vercel rastreia por ID do repo e normalmente sobrevive a rename).
+Criar **um único artifact tipo "Design"** (não vários artifacts separados) pra que dê pra organizar tudo em páginas e linkar as telas entre si com **links de protótipo clicáveis** (ex: botão "Entrar" leva pra tela de carregando, que leva pro feed; botão errado leva pra tela de erro) — assim eu consigo viver a experiência clicando, sem nada publicado.
 
-### 2. Aplicar o design Brex em todas as telas funcionais da app (prioridade alta)
-Hoje só a landing page Artifact tem o visual Brex completo. As telas funcionais (`/login`, `/vagas`, `/vagas/[id]`, `/indicar`, `/indicar/responder/[requestId]`, `/perfil/[id]`, `/empresa/dashboard`) foram feitas rápido e sem estilo. Reaproveitar os tokens já definidos em `globals.css` e os componentes em `src/components/ui/` pra dar consistência visual em tudo — tipografia (Inter + Space Mono), cores, radius, espaçamento, nos mesmos moldes da landing page.
+Organize em páginas (`pages` do canvas), uma por grupo:
+- **Auth** (login, estados de erro/loading)
+- **Candidato** (feed, detalhe da vaga, candidatura, pedir indicação, perfil/score)
+- **Indicador** (responder pedido, nomeação proativa — visão de futuro)
+- **Empresa** (dashboard kanban, criar vaga, busca proativa, chat interno, agenda — últimos três são visão de futuro)
+- **Erros/edge cases transversais** (404, sem permissão, erro genérico)
 
-### 3. Construir as jornadas que faltam, incluindo visão de futuro (prioridade alta)
-Ler as jornadas detalhadas no Claude Doc (candidato, indicador, empresa) e garantir que todas já documentadas estão navegáveis na app. Além disso, construir as jornadas de **visão de futuro** que ainda não existem:
-- **Busca proativa da empresa**: empresa pesquisa candidatos com visibilidade pública ativada (respeitando a regra de excluir o empregador atual do candidato dos resultados dessa empresa).
-- **Nomeação proativa do indicador**: indicador nomeia alguém pra uma vaga sem o candidato ter pedido (fluxo inverso do "pedir indicação" que já existe — o schema já tem suporte parcial via `referral_requests`, verificar e completar).
-- **Chat interno** entre empresa e candidato dentro de uma candidatura.
-- **Agenda/agendamento de entrevista** dentro do fluxo de candidatura.
-Pra essas quatro, criar migrations novas (`0002_*.sql` em diante) com as tabelas necessárias (ex: `messages`, `interview_schedule` ou similar) e UI mínima viável — não precisa ser robusto, precisa ser demonstrável.
+Pra cada jornada, derive do Claude Doc os cenários possíveis e cubra, no mínimo, estas camadas por tela:
+- **Caminho feliz** (estado padrão, com dado de exemplo claramente fictício)
+- **Vazio** (sem dado ainda — ex: feed sem vaga, perfil sem indicação)
+- **Erro** (algo deu errado — ex: login recusado, candidatura falhou, campo obrigatório)
+- **Sucesso/confirmação** (ação concluída — ex: indicação enviada, candidatura registrada)
+- **Loading**, onde fizer sentido
 
-### 4. Popular o banco com dado demo (prioridade alta, fazer por último pra já cobrir as tabelas novas)
-Inserir via SQL Editor do Supabase dados claramente fictícios: algumas empresas, vagas abertas, indicações, candidaturas em estágios variados do kanban, e pelo menos um exemplo de cada jornada nova (mensagem de chat, agendamento, busca proativa, nomeação proativa) — o suficiente pra eu navegar o site inteiro numa demo sem telas vazias. Deixar claro no próprio dado (nomes, textos) que é fictício.
+**Trabalhe em rodadas, não tudo de uma vez:**
+1. Rodada 1: só os caminhos felizes de cada jornada, já linkados entre si num fluxo clicável. Pare aqui e me mostre.
+2. Rodada 2 (só depois que eu validar a 1): os estados de erro/vazio/loading de cada tela da rodada 1.
+3. Rodada 3 (só depois que eu validar a 2): os cenários mais raros (sem permissão, 404, edge cases).
 
-## Regras de negócio que não podem ser quebradas
-(resumo rápido — ler o Claude Doc pra detalhe completo)
-- Score = 70% credibilidade do indicador + 30% qualidade do texto da indicação.
-- Indicação é sempre positiva (não existe fluxo de indicação negativa).
+Isso evita gastar crédito construindo 40+ telas antes de eu validar a direção visual.
+
+## Regras de negócio que as telas precisam respeitar
+(resumo — ler o Claude Doc pra detalhe completo)
+- Score = 70% credibilidade do indicador + 30% qualidade do texto da indicação — mostrar isso no perfil do candidato de forma visível.
+- Indicação é sempre positiva (não existe fluxo de indicação negativa/recusa de candidato).
 - Empresa não vê, na busca proativa, candidatos que hoje trabalham nela mesma.
-- Confirmar contratação é só mover o card pra "contratado" no kanban — não existe uma etapa de confirmação separada.
-- Sem dado fake em conteúdo público-facing fora do que for claramente marcado como demo (vagas reais do feed não devem ser inventadas — só os dados de seed explicitamente pedidos aqui).
+- Confirmar contratação é só mover o card pra "contratado" no kanban — não existe etapa de confirmação separada.
+- Dado de exemplo nas telas deve ser claramente fictício (nomes, empresas, textos óbvios de serem exemplo).
 
-## Ao terminar (ou se o crédito acabar no meio)
-Me diga exatamente o que ficou pronto e o que ficou de fora, na ordem de prioridade acima, pra eu saber o que testar e o que ainda falta. Sempre com commit e push feitos — nunca deixar trabalho só local.
+## Ao terminar a rodada 1 (ou se o crédito acabar no meio)
+Me dê o link do canvas e diga quais páginas/telas já estão prontas e linkadas, pra eu entrar, clicar e já começar a dar feedback tela por tela.
+
+## Depois que as telas estiverem todas aprovadas (não é trabalho de hoje)
+Só nesse momento a gente abre uma nova sessão pra portar o que foi validado pro app real (Next.js/Supabase/Vercel já existentes): aplicar o mesmo visual nas telas funcionais, construir de fato as jornadas de visão de futuro (com migrations novas), popular banco com dado demo, e fechar o rename "Trust Work" em tudo (código, repo, doc).
